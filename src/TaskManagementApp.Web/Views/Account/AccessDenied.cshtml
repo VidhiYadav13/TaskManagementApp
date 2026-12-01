@@ -1,0 +1,18 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="container py-5 text-center animate-in">
+    <div class="card-surface p-5 mx-auto" style="max-width: 520px;">
+        <div class="display-4 text-warning mb-3"><i class="bi bi-shield-exclamation"></i></div>
+        <h2 class="fw-bold mb-2">Role Permission Required</h2>
+        <p class="text-muted mb-4">
+            Your current role (<strong>@User.GetUserRole()</strong>) does not have permission to access this resource.
+            Switch to a Manager or Admin demo account on the login page to test elevated permissions.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Back to Dashboard</a>
+            <a asp-controller="Tasks" asp-action="Index" class="btn btn-outline-secondary">View Tasks</a>
+        </div>
+    </div>
+</div>

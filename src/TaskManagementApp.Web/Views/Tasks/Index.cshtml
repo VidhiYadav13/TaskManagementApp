@@ -1,0 +1,265 @@
+@model TaskIndexViewModel
+@{
+    ViewData["Title"] = "Task Board";
+    ViewData["Subtitle"] = Model.CurrentUserRole == UserRole.Member
+        ? "Showing tasks assigned to or created by you"
+        : "Workspace-wide task orchestration (Drag cards across columns to update status)";
+    var canDelete = Model.CurrentUserRole is UserRole.Admin or UserRole.Manager;
+}
+
+<div class="card-surface p-3 mb-4 animate-in" style="--stagger: 0;">
+    <form method="get" asp-action="Index" class="row g-2 align-items-end">
+        <input type="hidden" name="viewMode" value="@Model.ViewMode" />
+        <div class="col-md-4 col-lg-3">
+            <label class="form-label small fw-semibold mb-1">Search</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input type="text" name="SearchTerm" value="@Model.Filter.SearchTerm" class="form-control" placeholder="Title or description..." />
+            </div>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Status</label>
+            <select name="Status" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<TaskItemStatus>()">
+                <option value="">All Statuses</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Priority</label>
+            <select name="Priority" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<TaskPriority>()">
+                <option value="">All Priorities</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold mb-1">Category</label>
+            <select name="Category" class="form-select form-select-sm" asp-items="Html.GetEnumSelectList<TaskCategory>()">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-auto d-flex gap-2">
+            <button type="submit" class="btn btn-primary btn-sm px-3">Filter</button>
+            <a asp-action="Index" asp-route-viewMode="@Model.ViewMode" class="btn btn-outline-secondary btn-sm">Reset</a>
+        </div>
+        <div class="col-md-auto ms-auto">
+            <div class="btn-group btn-group-sm" role="group" aria-label="View mode">
+                <a asp-action="Index"
+                   asp-route-viewMode="board"
+                   asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                   asp-route-Status="@Model.Filter.Status"
+                   asp-route-Priority="@Model.Filter.Priority"
+                   asp-route-Category="@Model.Filter.Category"
+                   class="btn @(Model.ViewMode == "board" ? "btn-primary" : "btn-outline-secondary")">
+                    <i class="bi bi-kanban me-1"></i> Board
+                </a>
+                <a asp-action="Index"
+                   asp-route-viewMode="list"
+                   asp-route-SearchTerm="@Model.Filter.SearchTerm"
+                   asp-route-Status="@Model.Filter.Status"
+                   asp-route-Priority="@Model.Filter.Priority"
+                   asp-route-Category="@Model.Filter.Category"
+                   class="btn @(Model.ViewMode == "list" ? "btn-primary" : "btn-outline-secondary")">
+                    <i class="bi bi-list-ul me-1"></i> List
+                </a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (Model.ViewMode == "board")
+{
+    var columns = new[]
+    {
+        (Status: TaskItemStatus.Todo, Label: "To Do", Dot: "bg-secondary"),
+        (Status: TaskItemStatus.InProgress, Label: "In Progress", Dot: "bg-primary"),
+        (Status: TaskItemStatus.InReview, Label: "In Review", Dot: "bg-warning"),
+        (Status: TaskItemStatus.Completed, Label: "Completed", Dot: "bg-success")
+    };
+
+    <div class="kanban-grid">
+        @for (int c = 0; c < columns.Length; c++)
+        {
+            var col = columns[c];
+            var colTasks = Model.Tasks.Where(t => t.Status == col.Status).ToList();
+            <section class="kanban-column animate-in" style="--stagger: @(c + 1);" data-status="@col.Status" data-label="@col.Label">
+                <div class="kanban-col-header">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="pulse-dot @col.Dot"></span>
+                        <span class="fw-bold small text-uppercase" style="letter-spacing: 0.04em;">@col.Label</span>
+                    </div>
+                    <span class="badge rounded-pill text-bg-secondary kanban-col-count">@colTasks.Count</span>
+                </div>
+
+                <div class="kanban-dropzone">
+                    @foreach (var task in colTasks)
+                    {
+                        <article class="task-card" draggable="true" data-task-id="@task.Id" data-status="@task.Status">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="badge badge-soft priority-@task.Priority.ToString().ToLower()">@task.Priority</span>
+                                <span class="small text-muted">@task.Category</span>
+                            </div>
+
+                            <a asp-action="Details" asp-route-id="@task.Id" class="task-title-link d-block mb-2">
+                                @task.Title
+                            </a>
+
+                            @if (!string.IsNullOrWhiteSpace(task.Description))
+                            {
+                                <p class="small text-muted mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    @task.Description
+                                </p>
+                            }
+
+                            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (task.AssignedToName is not null)
+                                    {
+                                        <span class="avatar-circle avatar-sm" style="background: @task.AssignedToAvatarColor" title="@task.AssignedToName">
+                                            @task.AssignedToInitials
+                                        </span>
+                                        <span class="small text-muted text-truncate" style="max-width: 95px;">@task.AssignedToName</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted">Unassigned</span>
+                                    }
+                                </div>
+                                <div class="d-flex align-items-center gap-1">
+                                    <span class="small @(task.IsOverdue ? "text-danger fw-bold" : "text-muted")">
+                                        <i class="bi bi-calendar-event me-1"></i>@task.DueDate.ToString("MMM dd")
+                                    </span>
+                                    @if (canDelete)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-link text-danger p-0 ms-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteTaskModal"
+                                                data-task-id="@task.Id"
+                                                data-task-title="@task.Title"
+                                                title="Delete task">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+}
+else
+{
+    <div class="card-surface p-0 overflow-hidden animate-in" style="--stagger: 1;">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead>
+                    <tr class="small text-uppercase text-muted">
+                        <th class="ps-4 py-3">Task</th>
+                        <th>Category</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assignee</th>
+                        <th>Due Date</th>
+                        <th class="text-end pe-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Tasks.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">No tasks match your current filters.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var task in Model.Tasks)
+                        {
+                            <tr>
+                                <td class="ps-4">
+                                    <a asp-action="Details" asp-route-id="@task.Id" class="task-title-link">@task.Title</a>
+                                    <div class="small text-muted">@task.EstimatedHours.ToString("0.#")h est.</div>
+                                </td>
+                                <td><span class="small fw-medium">@task.Category</span></td>
+                                <td><span class="badge badge-soft priority-@task.Priority.ToString().ToLower()">@task.Priority</span></td>
+                                <td style="min-width: 145px;">
+                                    <select class="form-select form-select-sm js-quick-status" data-task-id="@task.Id" data-current-status="@task.Status">
+                                        @foreach (TaskItemStatus st in Enum.GetValues<TaskItemStatus>())
+                                        {
+                                            <option value="@st" selected="@(task.Status == st)">@st</option>
+                                        }
+                                    </select>
+                                </td>
+                                <td>
+                                    @if (task.AssignedToName is not null)
+                                    {
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="avatar-circle avatar-sm" style="background: @task.AssignedToAvatarColor">@task.AssignedToInitials</span>
+                                            <span class="small">@task.AssignedToName</span>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted">Unassigned</span>
+                                    }
+                                </td>
+                                <td class="small @(task.IsOverdue ? "text-danger fw-bold" : "")">
+                                    @task.DueDate.ToString("MMM dd, yyyy")
+                                </td>
+                                <td class="text-end pe-4">
+                                    <a asp-action="Details" asp-route-id="@task.Id" class="btn btn-sm btn-outline-secondary" title="View Details"><i class="bi bi-eye"></i></a>
+                                    <a asp-action="Edit" asp-route-id="@task.Id" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil"></i></a>
+                                    @if (canDelete)
+                                    {
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteTaskModal"
+                                                data-task-id="@task.Id"
+                                                data-task-title="@task.Title"
+                                                title="Delete">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+
+<div class="modal fade" id="deleteTaskModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header border-0">
+                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Task</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Are you sure you want to permanently delete <strong id="deleteTaskTitle"></strong>? This executes <code>dbo.sp_DeleteTask</code> and cannot be undone.
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <form id="deleteTaskForm" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="btn btn-danger">Delete Permanently</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const params = new URLSearchParams(window.location.search);
+            ['Status', 'Priority', 'Category'].forEach(name => {
+                const el = document.querySelector(`select[name="${name}"]`);
+                if (el && params.get(name)) el.value = params.get(name);
+            });
+        })();
+    </script>
+    <script src="~/js/tasks-board.js" asp-append-version="true"></script>
+}

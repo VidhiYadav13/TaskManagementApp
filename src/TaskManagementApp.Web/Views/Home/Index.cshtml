@@ -1,0 +1,200 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    ViewData["Subtitle"] = $"Welcome back, {Model.UserName} • {Model.UserRole} Workspace";
+    var s = Model.Stats;
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3 animate-in" style="--stagger: 0;">
+        <div class="card-surface card-hover kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">Total Tasks</span>
+                <div class="kpi-icon" style="background: rgba(99, 102, 241, 0.14); color: #6366f1;">
+                    <i class="bi bi-layers-fill"></i>
+                </div>
+            </div>
+            <div class="kpi-value" data-countup="@s.TotalTasks">0</div>
+            <div class="small text-muted mt-1">@s.TotalEstimatedHours.ToString("0.#")h estimated workload</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 animate-in" style="--stagger: 1;">
+        <div class="card-surface card-hover kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">In Progress</span>
+                <div class="kpi-icon" style="background: rgba(14, 165, 233, 0.14); color: #0ea5e9;">
+                    <i class="bi bi-lightning-charge-fill"></i>
+                </div>
+            </div>
+            <div class="kpi-value" data-countup="@(s.InProgressCount + s.InReviewCount)">0</div>
+            <div class="small text-muted mt-1">@s.InProgressCount active • @s.InReviewCount in review</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 animate-in" style="--stagger: 2;">
+        <div class="card-surface card-hover kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">Completed</span>
+                <div class="kpi-icon" style="background: rgba(16, 185, 129, 0.14); color: #10b981;">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+            </div>
+            <div class="kpi-value text-success" data-countup="@s.CompletedCount">0</div>
+            <div class="small text-muted mt-1">@s.CompletionRatePercent% completion rate</div>
+        </div>
+    </div>
+
+    <div class="col-6 col-xl-3 animate-in" style="--stagger: 3;">
+        <div class="card-surface card-hover kpi-card">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <span class="text-muted small fw-semibold">High Priority / Overdue</span>
+                <div class="kpi-icon" style="background: rgba(239, 68, 68, 0.14); color: #ef4444;">
+                    <i class="bi bi-fire"></i>
+                </div>
+            </div>
+            <div class="kpi-value @(s.OverdueCount > 0 ? "text-danger" : "")" data-countup="@s.HighOrCriticalCount">0</div>
+            <div class="small text-muted mt-1">@s.OverdueCount overdue tasks</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-5 animate-in" style="--stagger: 4;">
+        <div class="card-surface p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Delivery Velocity</h5>
+                <span class="badge badge-soft status-inprogress">SP Live Stats</span>
+            </div>
+
+            <div class="d-flex align-items-center gap-4 my-3">
+                <div class="position-relative d-inline-flex align-items-center justify-content-center">
+                    <svg width="124" height="124" class="ring-svg">
+                        <defs>
+                            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#6366f1" />
+                                <stop offset="100%" stop-color="#10b981" />
+                            </linearGradient>
+                        </defs>
+                        <circle class="ring-track" cx="62" cy="62" r="48"></circle>
+                        <circle class="ring-progress" cx="62" cy="62" r="48" data-percent="@s.CompletionRatePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)"></circle>
+                    </svg>
+                    <div class="position-absolute text-center">
+                        <div class="fw-bold fs-4" data-countup="@s.CompletionRatePercent.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-decimal data-suffix="%">0%</div>
+                        <div class="small text-muted" style="font-size: 0.7rem;">Done</div>
+                    </div>
+                </div>
+
+                <div class="flex-grow-1 d-flex flex-column gap-2">
+                    @{
+                        int total = Math.Max(s.TotalTasks, 1);
+                    }
+                    <div>
+                        <div class="d-flex justify-content-between small mb-1"><span>To Do</span><span class="fw-semibold">@s.TodoCount</span></div>
+                        <div class="progress" style="height: 6px;"><div class="progress-bar bg-secondary" style="width: @((s.TodoCount * 100 / total))%"></div></div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between small mb-1"><span>In Progress</span><span class="fw-semibold">@s.InProgressCount</span></div>
+                        <div class="progress" style="height: 6px;"><div class="progress-bar bg-primary" style="width: @((s.InProgressCount * 100 / total))%"></div></div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between small mb-1"><span>In Review</span><span class="fw-semibold">@s.InReviewCount</span></div>
+                        <div class="progress" style="height: 6px;"><div class="progress-bar bg-warning" style="width: @((s.InReviewCount * 100 / total))%"></div></div>
+                    </div>
+                    <div>
+                        <div class="d-flex justify-content-between small mb-1"><span>Completed</span><span class="fw-semibold">@s.CompletedCount</span></div>
+                        <div class="progress" style="height: 6px;"><div class="progress-bar bg-success" style="width: @((s.CompletedCount * 100 / total))%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-4 pt-3 border-top d-flex flex-wrap gap-2">
+                <a asp-controller="Tasks" asp-action="Index" class="btn btn-primary btn-sm">
+                    <i class="bi bi-kanban me-1"></i> Open Kanban Board
+                </a>
+                <a asp-controller="Tasks" asp-action="Index" asp-route-viewMode="list" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-table me-1"></i> List View
+                </a>
+                <a href="/swagger" target="_blank" class="btn btn-outline-secondary btn-sm">
+                    <i class="bi bi-braces me-1"></i> Swagger UI
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7 animate-in" style="--stagger: 5;">
+        <div class="card-surface p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Upcoming Deadlines</h5>
+                <a asp-controller="Tasks" asp-action="Index" class="small text-decoration-none fw-semibold">View all <i class="bi bi-arrow-right"></i></a>
+            </div>
+
+            @if (!s.UpcomingTasks.Any())
+            {
+                <div class="text-center py-4 text-muted">
+                    <i class="bi bi-check2-all fs-2 d-block mb-2 text-success"></i>
+                    All tasks are completed! Create a new task to get started.
+                </div>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-2">
+                    @foreach (var task in s.UpcomingTasks)
+                    {
+                        <a asp-controller="Tasks" asp-action="Details" asp-route-id="@task.Id"
+                           class="d-flex align-items-center justify-content-between p-3 rounded-3 border text-decoration-none card-hover"
+                           style="border-color: var(--border-subtle) !important; color: inherit;">
+                            <div class="d-flex align-items-center gap-3 min-width-0">
+                                <span class="pulse-dot @(task.Priority == TaskPriority.Critical ? "bg-danger" : task.Priority == TaskPriority.High ? "bg-warning" : "bg-primary")"></span>
+                                <div class="text-truncate">
+                                    <div class="fw-semibold text-truncate">@task.Title</div>
+                                    <div class="small text-muted">
+                                        @task.Category • @(task.AssignedToName ?? "Unassigned")
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-2 ms-2 flex-shrink-0">
+                                <span class="badge badge-soft priority-@task.Priority.ToString().ToLower()">@task.Priority</span>
+                                <span class="small @(task.IsOverdue ? "text-danger fw-bold" : "text-muted")">
+                                    @task.DueDate.ToString("MMM dd")
+                                </span>
+                            </div>
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card-surface p-4 mt-4 animate-in" style="--stagger: 6;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Recent Activity Timeline</h5>
+        <span class="small text-muted">Live audit trail</span>
+    </div>
+    @if (!s.RecentActivities.Any())
+    {
+        <p class="text-muted small mb-0">No activity recorded yet.</p>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var act in s.RecentActivities)
+            {
+                <div class="col-md-6">
+                    <div class="d-flex align-items-start gap-3 p-2 rounded-3">
+                        <div class="avatar-circle avatar-sm" style="background: @act.UserAvatarColor">@act.UserInitials</div>
+                        <div>
+                            <div class="small">
+                                <span class="fw-semibold">@act.UserName</span>
+                                <span class="badge badge-soft status-inprogress ms-1">@act.Action</span>
+                            </div>
+                            <div class="small text-muted mt-1">@act.Details</div>
+                            <div class="text-muted" style="font-size: 0.72rem;">@act.CreatedAt.ToLocalTime().ToString("MMM dd, HH:mm")</div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

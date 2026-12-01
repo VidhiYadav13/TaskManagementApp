@@ -1,0 +1,108 @@
+@model UsersIndexViewModel
+@{
+    ViewData["Title"] = "Users & RBAC";
+    ViewData["Subtitle"] = "Administrator Role-Based Access Control console";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3 animate-in" style="--stagger: 0;">
+    <p class="text-muted small mb-0">Manage workspace members, job titles, and RBAC permission tiers.</p>
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createUserModal">
+        <i class="bi bi-person-plus-fill me-1"></i> Add User
+    </button>
+</div>
+
+<div class="card-surface overflow-hidden animate-in" style="--stagger: 1;">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr class="small text-uppercase text-muted">
+                    <th class="ps-4 py-3">User</th>
+                    <th>Email</th>
+                    <th>Job Title</th>
+                    <th>Current Role</th>
+                    <th>Status</th>
+                    <th class="text-end pe-4">Update Role &amp; Access</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="avatar-circle avatar-sm" style="background: @user.AvatarColor">@user.Initials</span>
+                                <span class="fw-semibold">@user.FullName</span>
+                            </div>
+                        </td>
+                        <td class="small text-muted">@user.Email</td>
+                        <td class="small">@user.JobTitle</td>
+                        <td>
+                            <span class="badge badge-soft badge-role-@user.Role.ToString().ToLower()">@user.Role</span>
+                        </td>
+                        <td>
+                            <span class="badge badge-soft @(user.IsActive ? "status-completed" : "priority-critical")">
+                                @(user.IsActive ? "Active" : "Inactive")
+                            </span>
+                        </td>
+                        <td class="text-end pe-4">
+                            <form asp-action="UpdateRole" asp-route-id="@user.Id" method="post" class="d-inline-flex align-items-center gap-2">
+                                <select name="role" class="form-select form-select-sm" style="width: 120px;">
+                                    @foreach (UserRole r in Enum.GetValues<UserRole>())
+                                    {
+                                        <option value="@r" selected="@(user.Role == r)">@r</option>
+                                    }
+                                </select>
+                                <select name="isActive" class="form-select form-select-sm" style="width: 100px;">
+                                    <option value="true" selected="@user.IsActive">Active</option>
+                                    <option value="false" selected="@(!user.IsActive)">Inactive</option>
+                                </select>
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="modal fade" id="createUserModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <form asp-action="Create" method="post" data-validate-shake>
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold">Create Workspace User</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label asp-for="NewUser.FullName" class="form-label small fw-semibold"></label>
+                        <input asp-for="NewUser.FullName" class="form-control" required minlength="2" maxlength="80" />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewUser.Email" class="form-label small fw-semibold"></label>
+                        <input asp-for="NewUser.Email" type="email" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label asp-for="NewUser.JobTitle" class="form-label small fw-semibold"></label>
+                        <input asp-for="NewUser.JobTitle" class="form-control" />
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label asp-for="NewUser.Password" class="form-label small fw-semibold"></label>
+                            <input asp-for="NewUser.Password" type="password" class="form-control" required minlength="6" />
+                        </div>
+                        <div class="col-6">
+                            <label asp-for="NewUser.Role" class="form-label small fw-semibold"></label>
+                            <select asp-for="NewUser.Role" class="form-select" asp-items="Html.GetEnumSelectList<UserRole>()"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
