@@ -20,7 +20,12 @@
                     </a>
                     @if (Model.CanDelete)
                     {
-                        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteConfirmModal">
+                        <button type="button"
+                                class="btn btn-sm btn-outline-danger"
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteTaskModal"
+                                data-task-id="@t.Id"
+                                data-task-title="@t.Title">
                             <i class="bi bi-trash me-1"></i> Delete
                         </button>
                     }
@@ -128,29 +133,12 @@
 
 @if (Model.CanDelete)
 {
-    <div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content rounded-4">
-                <div class="modal-header border-0">
-                    <h5 class="modal-title fw-bold text-danger">Delete Task #@t.Id</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    Permanently delete <strong>@t.Title</strong>?
-                </div>
-                <div class="modal-footer border-0">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <form asp-action="Delete" asp-route-id="@t.Id" method="post">
-                        <button type="submit" class="btn btn-danger">Delete Permanently</button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
+    <partial name="_DeleteTaskModalPartial" />
 }
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/tasks-board.js" asp-append-version="true"></script>
     @if (t.Status == TaskItemStatus.Completed && TempData["ToastSuccess"] is string msg && msg.Contains("Completed"))
     {
         <script>document.addEventListener('DOMContentLoaded', () => window.taskflowConfetti && window.taskflowConfetti());</script>

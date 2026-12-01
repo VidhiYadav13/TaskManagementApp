@@ -74,7 +74,7 @@ public class TasksController : Controller
 
         return View(new TaskFormViewModel
         {
-            CreateModel = new CreateTaskDto
+            Task = new CreateTaskDto
             {
                 DueDate = DateTime.Today.AddDays(3),
                 AssignedToUserId = User.GetUserId()
@@ -86,24 +86,24 @@ public class TasksController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create([Bind(Prefix = "CreateModel")] CreateTaskDto createModel, CancellationToken ct)
+    public async Task<IActionResult> Create([Bind(Prefix = "Task")] CreateTaskDto task, CancellationToken ct)
     {
         var userId = User.GetUserId();
         var role = User.GetUserRole();
 
         if (!ModelState.IsValid)
         {
-            return View(await BuildCreateFormAsync(createModel, role, ct));
+            return View(await BuildFormAsync(null, task, role, ct));
         }
 
-        var result = await _taskService.CreateTaskAsync(createModel, userId, role, ct);
+        var result = await _taskService.CreateTaskAsync(task, userId, role, ct);
         if (!result.Succeeded)
         {
             var key = string.IsNullOrEmpty(result.ErrorField)
                 ? string.Empty
-                : $"CreateModel.{result.ErrorField}";
+                : $"Task.{result.ErrorField}";
             ModelState.AddModelError(key, result.ErrorMessage ?? "Could not create task.");
-            return View(await BuildCreateFormAsync(createModel, role, ct));
+            return View(await BuildFormAsync(null, task, role, ct));
         }
 
         TempData["ToastSuccess"] = $"Task '{result.Data!.Title}' created successfully.";
@@ -130,7 +130,8 @@ public class TasksController : Controller
 
         return View(new TaskFormViewModel
         {
-            UpdateModel = new UpdateTaskDto
+            TaskId = task.Id,
+            Task = new UpdateTaskDto
             {
                 Id = task.Id,
                 Title = task.Title,
@@ -149,17 +150,18 @@ public class TasksController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(int id, [Bind(Prefix = "UpdateModel")] UpdateTaskDto updateModel, CancellationToken ct)
+    public async Task<IActionResult> Edit(int id, [Bind(Prefix = "Task")] UpdateTaskDto task, CancellationToken ct)
     {
         var userId = User.GetUserId();
         var role = User.GetUserRole();
+        task.Id = id;
 
         if (!ModelState.IsValid)
         {
-            return View(await BuildEditFormAsync(updateModel, role, ct));
+            return View(await BuildFormAsync(id, task, role, ct));
         }
 
-        var result = await _taskService.UpdateTaskAsync(id, updateModel, userId, role, ct);
+        var result = await _taskService.UpdateTaskAsync(id, task, userId, role, ct);
         if (!result.Succeeded)
         {
             if (result.StatusCode == 403)
@@ -167,9 +169,9 @@ public class TasksController : Controller
 
             var key = string.IsNullOrEmpty(result.ErrorField)
                 ? string.Empty
-                : $"UpdateModel.{result.ErrorField}";
+                : $"Task.{result.ErrorField}";
             ModelState.AddModelError(key, result.ErrorMessage ?? "Could not update task.");
-            return View(await BuildEditFormAsync(updateModel, role, ct));
+            return View(await BuildFormAsync(id, task, role, ct));
         }
 
         TempData["ToastSuccess"] = $"Task '{result.Data!.Title}' updated.";
@@ -225,18 +227,11 @@ public class TasksController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    private async Task<TaskFormViewModel> BuildCreateFormAsync(CreateTaskDto dto, UserRole role, CancellationToken ct) =>
+    private async Task<TaskFormViewModel> BuildFormAsync(int? taskId, CreateTaskDto dto, UserRole role, CancellationToken ct) =>
         new()
         {
-            CreateModel = dto,
-            AssignableUsers = await _userService.GetAssignableUsersAsync(ct),
-            CanAssignToOthers = role is UserRole.Admin or UserRole.Manager
-        };
-
-    private async Task<TaskFormViewModel> BuildEditFormAsync(UpdateTaskDto dto, UserRole role, CancellationToken ct) =>
-        new()
-        {
-            UpdateModel = dto,
+            TaskId = taskId,
+            Task = dto,
             AssignableUsers = await _userService.GetAssignableUsersAsync(ct),
             CanAssignToOthers = role is UserRole.Admin or UserRole.Manager
         };

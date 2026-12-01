@@ -22,10 +22,17 @@ public class TaskIndexViewModel
 
 public class TaskFormViewModel
 {
-    public CreateTaskDto CreateModel { get; set; } = new();
-    public UpdateTaskDto UpdateModel { get; set; } = new();
+    public int? TaskId { get; set; }
+    public CreateTaskDto Task { get; set; } = new();
     public IReadOnlyList<UserDto> AssignableUsers { get; set; } = Array.Empty<UserDto>();
     public bool CanAssignToOthers { get; set; }
+    public bool IsEdit => TaskId.HasValue;
+}
+
+public class TaskCardViewModel
+{
+    public required TaskDto Task { get; init; }
+    public bool CanDelete { get; init; }
 }
 
 public class TaskDetailsViewModel

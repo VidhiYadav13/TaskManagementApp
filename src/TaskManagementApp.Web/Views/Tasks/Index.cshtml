@@ -91,56 +91,7 @@
                 <div class="kanban-dropzone">
                     @foreach (var task in colTasks)
                     {
-                        <article class="task-card" draggable="true" data-task-id="@task.Id" data-status="@task.Status">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="badge badge-soft priority-@task.Priority.ToString().ToLower()">@task.Priority</span>
-                                <span class="small text-muted">@task.Category</span>
-                            </div>
-
-                            <a asp-action="Details" asp-route-id="@task.Id" class="task-title-link d-block mb-2">
-                                @task.Title
-                            </a>
-
-                            @if (!string.IsNullOrWhiteSpace(task.Description))
-                            {
-                                <p class="small text-muted mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
-                                    @task.Description
-                                </p>
-                            }
-
-                            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-subtle) !important;">
-                                <div class="d-flex align-items-center gap-2">
-                                    @if (task.AssignedToName is not null)
-                                    {
-                                        <span class="avatar-circle avatar-sm" style="background: @task.AssignedToAvatarColor" title="@task.AssignedToName">
-                                            @task.AssignedToInitials
-                                        </span>
-                                        <span class="small text-muted text-truncate" style="max-width: 95px;">@task.AssignedToName</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="small text-muted">Unassigned</span>
-                                    }
-                                </div>
-                                <div class="d-flex align-items-center gap-1">
-                                    <span class="small @(task.IsOverdue ? "text-danger fw-bold" : "text-muted")">
-                                        <i class="bi bi-calendar-event me-1"></i>@task.DueDate.ToString("MMM dd")
-                                    </span>
-                                    @if (canDelete)
-                                    {
-                                        <button type="button"
-                                                class="btn btn-sm btn-link text-danger p-0 ms-1"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteTaskModal"
-                                                data-task-id="@task.Id"
-                                                data-task-title="@task.Title"
-                                                title="Delete task">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    }
-                                </div>
-                            </div>
-                        </article>
+                        <partial name="_TaskCardPartial" model="new TaskCardViewModel { Task = task, CanDelete = canDelete }" />
                     }
                 </div>
             </section>
@@ -230,26 +181,7 @@ else
     </div>
 }
 
-<div class="modal fade" id="deleteTaskModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4">
-            <div class="modal-header border-0">
-                <h5 class="modal-title fw-bold text-danger"><i class="bi bi-exclamation-triangle-fill me-2"></i>Delete Task</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-            </div>
-            <div class="modal-body">
-                Are you sure you want to permanently delete <strong id="deleteTaskTitle"></strong>? This executes <code>dbo.sp_DeleteTask</code> and cannot be undone.
-            </div>
-            <div class="modal-footer border-0">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <form id="deleteTaskForm" method="post">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" class="btn btn-danger">Delete Permanently</button>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
+<partial name="_DeleteTaskModalPartial" />
 
 @section Scripts {
     <script>

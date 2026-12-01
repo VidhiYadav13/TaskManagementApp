@@ -1,0 +1,54 @@
+@model TaskCardViewModel
+@{
+    var task = Model.Task;
+}
+<article class="task-card" draggable="true" data-task-id="@task.Id" data-status="@task.Status">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="badge badge-soft priority-@task.Priority.ToString().ToLower()">@task.Priority</span>
+        <span class="small text-muted">@task.Category</span>
+    </div>
+
+    <a asp-controller="Tasks" asp-action="Details" asp-route-id="@task.Id" class="task-title-link d-block mb-2">
+        @task.Title
+    </a>
+
+    @if (!string.IsNullOrWhiteSpace(task.Description))
+    {
+        <p class="small text-muted mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+            @task.Description
+        </p>
+    }
+
+    <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+        <div class="d-flex align-items-center gap-2">
+            @if (task.AssignedToName is not null)
+            {
+                <span class="avatar-circle avatar-sm" style="background: @task.AssignedToAvatarColor" title="@task.AssignedToName">
+                    @task.AssignedToInitials
+                </span>
+                <span class="small text-muted text-truncate" style="max-width: 95px;">@task.AssignedToName</span>
+            }
+            else
+            {
+                <span class="small text-muted">Unassigned</span>
+            }
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <span class="small @(task.IsOverdue ? "text-danger fw-bold" : "text-muted")">
+                <i class="bi bi-calendar-event me-1"></i>@task.DueDate.ToString("MMM dd")
+            </span>
+            @if (Model.CanDelete)
+            {
+                <button type="button"
+                        class="btn btn-sm btn-link text-danger p-0 ms-1"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteTaskModal"
+                        data-task-id="@task.Id"
+                        data-task-title="@task.Title"
+                        title="Delete task">
+                    <i class="bi bi-trash"></i>
+                </button>
+            }
+        </div>
+    </div>
+</article>

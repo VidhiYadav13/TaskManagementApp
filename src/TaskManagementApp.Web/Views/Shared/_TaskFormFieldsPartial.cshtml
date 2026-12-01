@@ -1,0 +1,67 @@
+@model TaskFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
+
+<div class="mb-3">
+    <label asp-for="Task.Title" class="form-label fw-semibold small"></label>
+    <input asp-for="Task.Title" class="form-control form-control-lg" placeholder="e.g., Integrate Payment Webhook Retries" maxlength="120" />
+    <div class="d-flex justify-content-between mt-1">
+        <span asp-validation-for="Task.Title" class="text-danger small"></span>
+        <span class="small text-muted" id="titleCounter">0 / 120</span>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Task.Description" class="form-label fw-semibold small"></label>
+    <textarea asp-for="Task.Description" class="form-control" rows="4" placeholder="Outline acceptance criteria, technical notes, or dependencies..."></textarea>
+    <span asp-validation-for="Task.Description" class="text-danger small"></span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <label asp-for="Task.Priority" class="form-label fw-semibold small"></label>
+        <select asp-for="Task.Priority" class="form-select" asp-items="Html.GetEnumSelectList<TaskPriority>()"></select>
+        <span asp-validation-for="Task.Priority" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Task.Category" class="form-label fw-semibold small"></label>
+        <select asp-for="Task.Category" class="form-select" asp-items="Html.GetEnumSelectList<TaskCategory>()"></select>
+        <span asp-validation-for="Task.Category" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Task.Status" class="form-label fw-semibold small"></label>
+        <select asp-for="Task.Status" class="form-select" asp-items="Html.GetEnumSelectList<TaskItemStatus>()"></select>
+        <span asp-validation-for="Task.Status" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label asp-for="Task.DueDate" class="form-label fw-semibold small"></label>
+        <input asp-for="Task.DueDate" type="date" class="form-control" />
+        <span asp-validation-for="Task.DueDate" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Task.EstimatedHours" class="form-label fw-semibold small"></label>
+        <input asp-for="Task.EstimatedHours" type="number" step="0.5" min="0.5" max="500" class="form-control" />
+        <span asp-validation-for="Task.EstimatedHours" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Task.AssignedToUserId" class="form-label fw-semibold small"></label>
+        @if (Model.CanAssignToOthers)
+        {
+            <select asp-for="Task.AssignedToUserId" class="form-select">
+                <option value="">Unassigned</option>
+                @foreach (var u in Model.AssignableUsers)
+                {
+                    <option value="@u.Id">@u.FullName (@u.Role)</option>
+                }
+            </select>
+        }
+        else
+        {
+            <input type="text" class="form-control" value="@(Model.IsEdit ? "Reassignment restricted to Manager/Admin" : "Assigned to yourself (Member RBAC)")" disabled />
+            <input type="hidden" asp-for="Task.AssignedToUserId" />
+        }
+    </div>
+</div>

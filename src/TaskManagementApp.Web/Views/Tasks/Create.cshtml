@@ -8,71 +8,7 @@
     <div class="col-lg-8 animate-in">
         <div class="card-surface p-4 p-md-5">
             <form asp-action="Create" method="post" data-validate-shake>
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
-
-                <div class="mb-3">
-                    <label asp-for="CreateModel.Title" class="form-label fw-semibold small"></label>
-                    <input asp-for="CreateModel.Title" class="form-control form-control-lg" placeholder="e.g., Integrate Payment Webhook Retries" maxlength="120" />
-                    <div class="d-flex justify-content-between mt-1">
-                        <span asp-validation-for="CreateModel.Title" class="text-danger small"></span>
-                        <span class="small text-muted" id="titleCounter">0 / 120</span>
-                    </div>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="CreateModel.Description" class="form-label fw-semibold small"></label>
-                    <textarea asp-for="CreateModel.Description" class="form-control" rows="4" placeholder="Outline acceptance criteria, technical notes, or dependencies..."></textarea>
-                    <span asp-validation-for="CreateModel.Description" class="text-danger small"></span>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-4">
-                        <label asp-for="CreateModel.Priority" class="form-label fw-semibold small"></label>
-                        <select asp-for="CreateModel.Priority" class="form-select" asp-items="Html.GetEnumSelectList<TaskPriority>()"></select>
-                        <span asp-validation-for="CreateModel.Priority" class="text-danger small"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="CreateModel.Category" class="form-label fw-semibold small"></label>
-                        <select asp-for="CreateModel.Category" class="form-select" asp-items="Html.GetEnumSelectList<TaskCategory>()"></select>
-                        <span asp-validation-for="CreateModel.Category" class="text-danger small"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="CreateModel.Status" class="form-label fw-semibold small"></label>
-                        <select asp-for="CreateModel.Status" class="form-select" asp-items="Html.GetEnumSelectList<TaskItemStatus>()"></select>
-                        <span asp-validation-for="CreateModel.Status" class="text-danger small"></span>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label asp-for="CreateModel.DueDate" class="form-label fw-semibold small"></label>
-                        <input asp-for="CreateModel.DueDate" type="date" class="form-control" />
-                        <span asp-validation-for="CreateModel.DueDate" class="text-danger small"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="CreateModel.EstimatedHours" class="form-label fw-semibold small"></label>
-                        <input asp-for="CreateModel.EstimatedHours" type="number" step="0.5" min="0.5" max="500" class="form-control" />
-                        <span asp-validation-for="CreateModel.EstimatedHours" class="text-danger small"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="CreateModel.AssignedToUserId" class="form-label fw-semibold small"></label>
-                        @if (Model.CanAssignToOthers)
-                        {
-                            <select asp-for="CreateModel.AssignedToUserId" class="form-select">
-                                <option value="">Unassigned</option>
-                                @foreach (var u in Model.AssignableUsers)
-                                {
-                                    <option value="@u.Id">@u.FullName (@u.Role)</option>
-                                }
-                            </select>
-                        }
-                        else
-                        {
-                            <input type="text" class="form-control" value="Assigned to yourself (Member RBAC)" disabled />
-                            <input type="hidden" asp-for="CreateModel.AssignedToUserId" />
-                        }
-                    </div>
-                </div>
+                <partial name="_TaskFormFieldsPartial" model="Model" />
 
                 <div class="d-flex justify-content-between align-items-center pt-3 border-top">
                     <a asp-action="Index" class="btn btn-outline-secondary">
@@ -90,7 +26,7 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        const titleInput = document.getElementById('CreateModel_Title');
+        const titleInput = document.getElementById('Task_Title');
         const counter = document.getElementById('titleCounter');
         if (titleInput && counter) {
             const sync = () => counter.textContent = `${titleInput.value.length} / 120`;

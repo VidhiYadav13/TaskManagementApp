@@ -1,0 +1,69 @@
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var role = User.GetUserRole();
+}
+<aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+        <div class="brand-logo">
+            <i class="bi bi-kanban-fill"></i>
+        </div>
+        <div>
+            <div class="brand-name">TaskFlow</div>
+            <div class="brand-tag">Enterprise Suite</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-link text-muted d-lg-none ms-auto" id="closeSidebarBtn" aria-label="Close sidebar">
+            <i class="bi bi-x-lg"></i>
+        </button>
+    </div>
+
+    <div class="sidebar-section-label">Workspace</div>
+    <nav class="sidebar-nav">
+        <a class="sidebar-link @(currentController == "Home" ? "active" : "")" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Dashboard</span>
+        </a>
+        <a class="sidebar-link @(currentController == "Tasks" ? "active" : "")" asp-controller="Tasks" asp-action="Index">
+            <i class="bi bi-check2-square"></i>
+            <span>Task Board</span>
+        </a>
+        <a class="sidebar-link" asp-controller="Tasks" asp-action="Create">
+            <i class="bi bi-plus-circle-fill"></i>
+            <span>New Task</span>
+        </a>
+    </nav>
+
+    @if (role == UserRole.Admin)
+    {
+        <div class="sidebar-section-label">Administration</div>
+        <nav class="sidebar-nav">
+            <a class="sidebar-link @(currentController == "Users" ? "active" : "")" asp-controller="Users" asp-action="Index">
+                <i class="bi bi-people-fill"></i>
+                <span>Users &amp; RBAC</span>
+            </a>
+        </nav>
+    }
+
+    <div class="sidebar-section-label">Developer Tools</div>
+    <nav class="sidebar-nav">
+        <a class="sidebar-link" href="/swagger" target="_blank" rel="noopener">
+            <i class="bi bi-braces-asterisk"></i>
+            <span>Swagger API</span>
+            <i class="bi bi-box-arrow-up-right ms-auto small opacity-75"></i>
+        </a>
+    </nav>
+
+    <div class="sidebar-footer mt-auto">
+        <div class="user-card">
+            <div class="avatar-circle" style="background: @User.GetAvatarColor()">@User.GetInitials()</div>
+            <div class="user-meta">
+                <div class="user-name text-truncate">@User.GetFullName()</div>
+                <div class="user-role-pill role-@role.ToString().ToLower()">@role</div>
+            </div>
+            <form asp-controller="Account" asp-action="Logout" method="post" class="ms-auto">
+                <button type="submit" class="btn btn-icon-ghost" title="Sign out">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+</aside>

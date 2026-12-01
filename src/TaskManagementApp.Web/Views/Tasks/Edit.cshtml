@@ -1,76 +1,17 @@
 @model TaskFormViewModel
 @{
     ViewData["Title"] = "Edit Task";
-    ViewData["Subtitle"] = $"Updating Task #{Model.UpdateModel.Id}";
+    ViewData["Subtitle"] = $"Updating Task #{Model.TaskId}";
 }
 
 <div class="row justify-content-center">
     <div class="col-lg-8 animate-in">
         <div class="card-surface p-4 p-md-5">
-            <form asp-action="Edit" asp-route-id="@Model.UpdateModel.Id" method="post" data-validate-shake>
-                <input type="hidden" asp-for="UpdateModel.Id" />
-                <div asp-validation-summary="ModelOnly" class="alert alert-danger small" role="alert"></div>
-
-                <div class="mb-3">
-                    <label asp-for="UpdateModel.Title" class="form-label fw-semibold small"></label>
-                    <input asp-for="UpdateModel.Title" class="form-control form-control-lg" maxlength="120" />
-                    <span asp-validation-for="UpdateModel.Title" class="text-danger small"></span>
-                </div>
-
-                <div class="mb-3">
-                    <label asp-for="UpdateModel.Description" class="form-label fw-semibold small"></label>
-                    <textarea asp-for="UpdateModel.Description" class="form-control" rows="4"></textarea>
-                    <span asp-validation-for="UpdateModel.Description" class="text-danger small"></span>
-                </div>
-
-                <div class="row g-3 mb-3">
-                    <div class="col-md-4">
-                        <label asp-for="UpdateModel.Priority" class="form-label fw-semibold small"></label>
-                        <select asp-for="UpdateModel.Priority" class="form-select" asp-items="Html.GetEnumSelectList<TaskPriority>()"></select>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="UpdateModel.Category" class="form-label fw-semibold small"></label>
-                        <select asp-for="UpdateModel.Category" class="form-select" asp-items="Html.GetEnumSelectList<TaskCategory>()"></select>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="UpdateModel.Status" class="form-label fw-semibold small"></label>
-                        <select asp-for="UpdateModel.Status" class="form-select" asp-items="Html.GetEnumSelectList<TaskItemStatus>()"></select>
-                    </div>
-                </div>
-
-                <div class="row g-3 mb-4">
-                    <div class="col-md-4">
-                        <label asp-for="UpdateModel.DueDate" class="form-label fw-semibold small"></label>
-                        <input asp-for="UpdateModel.DueDate" type="date" class="form-control" />
-                        <span asp-validation-for="UpdateModel.DueDate" class="text-danger small"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="UpdateModel.EstimatedHours" class="form-label fw-semibold small"></label>
-                        <input asp-for="UpdateModel.EstimatedHours" type="number" step="0.5" min="0.5" max="500" class="form-control" />
-                        <span asp-validation-for="UpdateModel.EstimatedHours" class="text-danger small"></span>
-                    </div>
-                    <div class="col-md-4">
-                        <label asp-for="UpdateModel.AssignedToUserId" class="form-label fw-semibold small"></label>
-                        @if (Model.CanAssignToOthers)
-                        {
-                            <select asp-for="UpdateModel.AssignedToUserId" class="form-select">
-                                <option value="">Unassigned</option>
-                                @foreach (var u in Model.AssignableUsers)
-                                {
-                                    <option value="@u.Id">@u.FullName (@u.Role)</option>
-                                }
-                            </select>
-                        }
-                        else
-                        {
-                            <input type="text" class="form-control" value="Reassignment restricted to Manager/Admin" disabled />
-                            <input type="hidden" asp-for="UpdateModel.AssignedToUserId" />
-                        }
-                    </div>
-                </div>
+            <form asp-action="Edit" asp-route-id="@Model.TaskId" method="post" data-validate-shake>
+                <partial name="_TaskFormFieldsPartial" model="Model" />
 
                 <div class="d-flex justify-content-between align-items-center pt-3 border-top">
-                    <a asp-action="Details" asp-route-id="@Model.UpdateModel.Id" class="btn btn-outline-secondary">
+                    <a asp-action="Details" asp-route-id="@Model.TaskId" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-left me-1"></i> Back
                     </a>
                     <button type="submit" class="btn btn-primary px-4 fw-semibold">
@@ -84,4 +25,13 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        const titleInput = document.getElementById('Task_Title');
+        const counter = document.getElementById('titleCounter');
+        if (titleInput && counter) {
+            const sync = () => counter.textContent = `${titleInput.value.length} / 120`;
+            titleInput.addEventListener('input', sync);
+            sync();
+        }
+    </script>
 }

@@ -1,14 +1,15 @@
 # TaskFlow — Task Management App
 
-An industry-standard full-stack Task Management web application built with **ASP.NET Core MVC & Web API (.NET 10)**, **C#**, **Entity Framework Core**, **MS SQL Server (LocalDB + Stored Procedures)**, **Bootstrap 5**, **Razor Views**, and **Swagger/OpenAPI**, structured around **Clean Architecture** and **Role-Based Access Control (RBAC)**.
+A full-stack task management portal built using **ASP.NET Core MVC & Web API (.NET 10)**, **C#**, **Entity Framework Core**, **MS SQL Server (LocalDB + Stored Procedures)**, and **Bootstrap 5**, following **Clean Architecture** and **Role-Based Access Control (RBAC)**.
 
-## Architecture
+## Key Highlights
 
-- **`TaskManagementApp.Domain`**: Core entities (`TaskItem`, `AppUser`, `TaskActivity`), enums (`UserRole`, `TaskItemStatus`, `TaskPriority`, `TaskCategory`), domain exceptions, and repository interfaces.
-- **`TaskManagementApp.Application`**: DTOs, custom validation (`NotInPastDateAttribute` with server + client unobtrusive support), and business services (`TaskService`, `AuthService`, `UserService`, `DashboardService`).
-- **`TaskManagementApp.Infrastructure`**: `AppDbContext` (EF Core + SQL Server), fluent entity configurations, PBKDF2 password hashing, database seeding, and MS SQL Server Stored Procedure integration (`sp_GetTasksFiltered`, `sp_GetDashboardStats`, `sp_UpdateTaskStatus`, `sp_DeleteTask`).
-- **`TaskManagementApp.Web`**: ASP.NET Core MVC Controllers, RESTful Web API Controllers, Cookie Authentication + RBAC policies, Swagger UI (`/swagger`), and animated Bootstrap 5 Razor Views (Kanban drag-and-drop board, List view, Dashboard KPIs, Dark/Light theme).
-- **`TaskManagementApp.Tests`**: xUnit test suite covering validation, duplicate task checking, RBAC rules, and password hashing.
+- **Clean Architecture & OOP**: Separated into `Domain`, `Application`, `Infrastructure`, `Web`, and `Tests` layers for long-term maintainability and testability.
+- **EF Core + MS SQL Server Stored Procedures**: Combines Entity Framework Core with parameterized T-SQL stored procedures (`dbo.sp_GetTasksFiltered`, `dbo.sp_GetDashboardStats`, `dbo.sp_UpdateTaskStatus`, `dbo.sp_DeleteTask`) for optimized and secure query execution (`database/StoredProcedures.sql`).
+- **Role-Based Access Control (RBAC)**: Cookie authentication with `Admin`, `Manager`, and `Member` roles enforced across MVC controllers and REST APIs.
+- **Web APIs Tested via Postman & Swagger**: RESTful endpoints (`/api/auth`, `/api/tasks`, `/api/dashboard`, `/api/users`) using Model Binding, Data Annotations validation, and semantic HTTP status codes (`200`, `201`, `204`, `400`, `401`, `403`, `404`, `409`). Includes a ready-to-import Postman collection in `postman/TaskFlow.postman_collection.json`.
+- **Responsive Bootstrap Razor Views (DRY)**: Built with Bootstrap 5, reusable partial views (`_SidebarPartial`, `_TaskCardPartial`, `_TaskFormFieldsPartial`, `_DeleteTaskModalPartial`, `_ValidationScriptsPartial`), shared `_Layout.cshtml`, Kanban drag-and-drop board, List view, and Light/Dark themes.
+- **Client & Server Validations**: Required fields, min/max lengths, email format regex, custom non-past due date validation (`NotInPastDateAttribute` with client unobtrusive support), and case-insensitive duplicate task title checks.
 
 ## Demo Accounts (1-Click Sign In Available on `/Account/Login`)
 
@@ -29,8 +30,8 @@ dotnet run --project src/TaskManagementApp.Web
 Then open:
 - **Web App**: `http://localhost:5150`
 - **Swagger UI**: `http://localhost:5150/swagger`
+- **Postman Collection**: Import `postman/TaskFlow.postman_collection.json`
 
 ## Author
 
 **Vidhi Yadav**
-

@@ -71,43 +71,9 @@ public class CreateTaskDto
     public int? AssignedToUserId { get; set; }
 }
 
-public class UpdateTaskDto
+public class UpdateTaskDto : CreateTaskDto
 {
     public int Id { get; set; }
-
-    [Required(ErrorMessage = "Task title is required.")]
-    [StringLength(120, MinimumLength = 3, ErrorMessage = "Task title must be between 3 and 120 characters.")]
-    [Display(Name = "Task Title")]
-    public string Title { get; set; } = string.Empty;
-
-    [StringLength(2000, ErrorMessage = "Description cannot exceed 2000 characters.")]
-    [Display(Name = "Description")]
-    public string? Description { get; set; }
-
-    [Required(ErrorMessage = "Priority is required.")]
-    [Display(Name = "Priority")]
-    public TaskPriority Priority { get; set; }
-
-    [Required(ErrorMessage = "Category is required.")]
-    [Display(Name = "Category")]
-    public TaskCategory Category { get; set; }
-
-    [Required(ErrorMessage = "Status is required.")]
-    [Display(Name = "Status")]
-    public TaskItemStatus Status { get; set; }
-
-    [Required(ErrorMessage = "Due date is required.")]
-    [DataType(DataType.Date)]
-    [NotInPastDate]
-    [Display(Name = "Due Date")]
-    public DateTime DueDate { get; set; }
-
-    [Range(0.5, 500, ErrorMessage = "Estimated hours must be between 0.5 and 500.")]
-    [Display(Name = "Estimated Hours")]
-    public decimal EstimatedHours { get; set; }
-
-    [Display(Name = "Assign To")]
-    public int? AssignedToUserId { get; set; }
 }
 
 public class UpdateTaskStatusDto
